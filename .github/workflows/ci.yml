@@ -1,0 +1,85 @@
+# CI: runs on every push to main and on every pull request.
+# build -> unit tests -> package -> upload artifact, plus a dependency (SCA) scan.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  # Pre-release version for CI builds, e.g. 0.1.0-ci.42. Real versions come from git tags (see release.yml).
+  VERSION: 0.1.0-ci.${{ github.run_number }}
+
+jobs:
+  build-test-package:
+    name: Build, test, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release -p:Version=$VERSION
+
+      - name: Unit tests
+        run: >
+          dotnet test --no-build -c Release
+          --logger "trx;LogFileName=test-results.trx"
+          --collect "XPlat Code Coverage"
+          --results-directory ./test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results
+
+      - name: Package (dotnet publish)
+        run: dotnet publish src/HelloWorld.Web --no-build -c Release -p:Version=$VERSION -o ./publish
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: HelloWorld-${{ env.VERSION }}
+          path: publish
+          if-no-files-found: error
+
+  sca:
+    name: SCA - vulnerable dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Check NuGet packages against known vulnerabilities
+        run: |
+          dotnet list package --vulnerable --include-transitive | tee sca-report.txt
+          {
+            echo '### NuGet vulnerability scan'
+            echo '```'
+            cat sca-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "has the following vulnerable packages" sca-report.txt; then
+            echo "::error::Vulnerable NuGet packages found"
+            exit 1
+          fi

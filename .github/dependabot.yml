@@ -1,0 +1,11 @@
+# SCA, part 2: Dependabot opens pull requests when dependencies have updates or security fixes.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
