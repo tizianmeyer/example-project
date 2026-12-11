@@ -16,7 +16,7 @@ public class GreeterTests
     [InlineData("   ")]
     public void Greet_WithoutName_GreetsTheWorld(string? name)
     {
-        Assert.Equal("Hello, World!", Greeter.Greet(name));
+        Assert.Equal("Hello, Haslimann Aufzüge AG!", Greeter.Greet(name));
     }
 
     [Fact]
