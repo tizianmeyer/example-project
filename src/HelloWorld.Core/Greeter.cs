@@ -11,7 +11,7 @@ public static class Greeter
 
         if (string.IsNullOrEmpty(cleaned))
         {
-            cleaned = "World";
+            cleaned = "Haslimann Aufzüge AG";
         }
         else if (cleaned.Length > MaxNameLength)
         {
