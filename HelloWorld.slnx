@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/HelloWorld.Core/HelloWorld.Core.csproj" />
+    <Project Path="src/HelloWorld.Desktop/HelloWorld.Desktop.csproj" />
     <Project Path="src/HelloWorld.Web/HelloWorld.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">

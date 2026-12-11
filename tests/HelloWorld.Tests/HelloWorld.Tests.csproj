@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HelloWorld.Web\HelloWorld.Web.csproj" />
+    <ProjectReference Include="..\..\src\HelloWorld.Core\HelloWorld.Core.csproj" />
   </ItemGroup>
 
 </Project>

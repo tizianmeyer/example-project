@@ -1,20 +1,23 @@
 # Hello World – DevOps demo
 
-A tiny .NET 10 web app that shows the full path from `git commit` to a versioned, downloadable artifact.
+A tiny .NET 10 app (web UI + Windows desktop UI) that shows the full path from `git commit` to a versioned, downloadable artifact.
 
 | Stage | What happens | Where |
 |-------|--------------|-------|
-| Code | Minimal API + static HTML UI | `src/HelloWorld.Web` |
+| Shared logic | Greeting + version info | `src/HelloWorld.Core` |
+| Web UI | Minimal API + static HTML page | `src/HelloWorld.Web` |
+| Desktop UI | WPF app (Windows only) | `src/HelloWorld.Desktop` |
 | Unit tests | xUnit | `tests/HelloWorld.Tests` |
 | CI | build → test → package → upload artifact | `.github/workflows/ci.yml` |
 | SCA | NuGet vulnerability check + Dependabot | `ci.yml` (job `sca`), `.github/dependabot.yml` |
 | SAST | CodeQL for C# and the workflow files | `.github/workflows/codeql.yml` |
-| CD / versioning | git tag `vX.Y.Z` → GitHub Release with zip | `.github/workflows/release.yml` |
+| CD / versioning | git tag `vX.Y.Z` → GitHub Release with web + desktop zips | `.github/workflows/release.yml` |
 
 ## Run locally
 
 ```bash
-dotnet run --project src/HelloWorld.Web   # then open the URL it prints
+dotnet run --project src/HelloWorld.Web       # web: open the URL it prints
+dotnet run --project src/HelloWorld.Desktop   # desktop: Windows only
 dotnet test
 ```
 
@@ -38,10 +41,16 @@ git switch -c feature/friendlier-greeting
 git commit -am "Make greeting friendlier"
 git push -u origin feature/friendlier-greeting
 
-# 3. Release -> "Release" workflow creates a GitHub Release with HelloWorld-1.0.0.zip
+# 3. Release -> "Release" workflow creates a GitHub Release with the web and desktop zips
 git switch main && git pull
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Run a downloaded artifact with `dotnet HelloWorld.Web.dll` (needs the ASP.NET Core 10 runtime).
+## Running a downloaded artifact
+
+- **Web**: `dotnet HelloWorld.Web.dll` (needs the ASP.NET Core 10 runtime).
+- **Desktop**: unzip and double-click `HelloWorld.Desktop.exe` on Windows. It is self-contained, so no .NET install is needed.
+  The exe is not code-signed, so Windows SmartScreen may ask for confirmation.
+
+The desktop app is built on Linux runners too (`EnableWindowsTargeting`), it just cannot be *started* on Linux.

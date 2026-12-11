@@ -35,19 +35,24 @@ jobs:
       - name: Unit tests
         run: dotnet test --no-build -c Release
 
-      - name: Package
+      - name: Package web app
         run: |
-          dotnet publish src/HelloWorld.Web --no-build -c Release -p:Version=$VERSION -o ./publish
-          cd publish && zip -r "../HelloWorld-$VERSION.zip" .
+          dotnet publish src/HelloWorld.Web --no-build -c Release -p:Version=$VERSION -o ./publish/web
+          cd publish/web && zip -r "$GITHUB_WORKSPACE/HelloWorld-Web-$VERSION.zip" .
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: HelloWorld-${{ env.VERSION }}
-          path: publish
-          if-no-files-found: error
+      # Self-contained single .exe: runs on Windows without an installed .NET runtime.
+      - name: Package desktop app (Windows)
+        run: |
+          dotnet publish src/HelloWorld.Desktop -c Release -r win-x64 --self-contained \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
+            -p:Version=$VERSION -o ./publish/desktop
+          cd publish/desktop && zip -r "$GITHUB_WORKSPACE/HelloWorld-Desktop-$VERSION-win-x64.zip" .
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "HelloWorld-$VERSION.zip" --title "$GITHUB_REF_NAME" --generate-notes
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          "HelloWorld-Web-$VERSION.zip"
+          "HelloWorld-Desktop-$VERSION-win-x64.zip"
+          --title "$GITHUB_REF_NAME" --generate-notes

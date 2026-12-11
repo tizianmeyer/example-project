@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace HelloWorld.Web;
+namespace HelloWorld.Core;
 
 /// <summary>Reads the version that the pipeline stamped into the assembly (-p:Version=...).</summary>
 public static class AppVersion

@@ -1,4 +1,4 @@
-namespace HelloWorld.Web;
+namespace HelloWorld.Core;
 
 /// <summary>The "business logic" of the demo: builds a greeting for a name.</summary>
 public static class Greeter

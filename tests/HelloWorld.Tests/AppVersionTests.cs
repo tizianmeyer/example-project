@@ -1,4 +1,4 @@
-using HelloWorld.Web;
+using HelloWorld.Core;
 
 namespace HelloWorld.Tests;
 
